@@ -1,7 +1,10 @@
 "use client"
 
-import { useState, type FormEvent } from "react"
+import { useState } from "react"
+import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation } from "convex/react"
+import { Controller, useForm, useWatch } from "react-hook-form"
+import { z } from "zod"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -21,9 +24,10 @@ import {
   FieldLabel,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { toast } from "@/components/ui/toast"
 import { api } from "@/convex/_generated/api"
 import type { Id } from "@/convex/_generated/dataModel"
-import { useAction } from "@/hooks/use-action"
+import { errorMessage } from "@/hooks/use-action"
 import { formatRange, utcToday } from "@/lib/format"
 
 type RequestableTool = {
@@ -32,33 +36,25 @@ type RequestableTool = {
   booked: { startDate: string; endDate: string }[]
 }
 
+/** Quick feedback in the form. The backend checks the dates and conflicts. */
+const requestSchema = z
+  .object({
+    startDate: z.iso
+      .date("Choose the first day.")
+      .refine((date) => date >= utcToday(), "Choose today or a later day."),
+    endDate: z.iso.date("Choose the last day."),
+  })
+  .refine(({ startDate, endDate }) => endDate >= startDate, {
+    path: ["endDate"],
+    message: "The last day can’t be before the first day.",
+  })
+
+type RequestValues = z.infer<typeof requestSchema>
+
 export function RequestToolDialog({ tool }: { tool: RequestableTool }) {
   const [open, setOpen] = useState(false)
-  const [startDate, setStartDate] = useState("")
-  const { pending, error, run, clearError } = useAction({
-    inlineErrors: true,
-  })
-  const request = useMutation(api.loans.request)
-  const today = utcToday()
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const endDate = String(new FormData(event.currentTarget).get("endDate"))
-    const sent = await run(
-      () => request({ toolId: tool.id, startDate, endDate }),
-      "Request sent"
-    )
-    if (sent) setOpen(false)
-  }
-
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(next) => {
-        setOpen(next)
-        clearError()
-      }}
-    >
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={<Button size="sm" />}>
         Request to borrow
       </DialogTrigger>
@@ -69,27 +65,75 @@ export function RequestToolDialog({ tool }: { tool: RequestableTool }) {
             The owner will be notified and can approve or decline.
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={submit} className="flex flex-col gap-6">
-          <FieldGroup>
-            <Field>
-              <FieldLabel htmlFor="startDate">First day</FieldLabel>
+        {/* Unmounts on close, so every opening starts from a fresh form. */}
+        <RequestForm tool={tool} onSent={() => setOpen(false)} />
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function RequestForm({
+  tool,
+  onSent,
+}: {
+  tool: RequestableTool
+  onSent: () => void
+}) {
+  const request = useMutation(api.loans.request)
+  const form = useForm<RequestValues>({
+    resolver: zodResolver(requestSchema),
+    defaultValues: { startDate: "", endDate: "" },
+  })
+  const { errors, isSubmitting } = form.formState
+  const startDate = useWatch({ control: form.control, name: "startDate" })
+  const today = utcToday()
+
+  async function send(dates: RequestValues) {
+    try {
+      await request({ toolId: tool.id, ...dates })
+      toast.add({ type: "success", title: "Request sent" })
+      onSent()
+    } catch (cause) {
+      form.setError("root", { message: errorMessage(cause) })
+    }
+  }
+
+  return (
+    <form
+      noValidate
+      onSubmit={form.handleSubmit(send)}
+      className="flex flex-col gap-6"
+    >
+      <FieldGroup>
+        <Controller
+          name="startDate"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor={field.name}>First day</FieldLabel>
               <Input
-                id="startDate"
+                {...field}
+                id={field.name}
                 type="date"
-                required
                 min={today}
-                value={startDate}
-                onChange={(event) => setStartDate(event.target.value)}
+                aria-invalid={fieldState.invalid}
               />
+              <FieldError errors={[fieldState.error]} />
             </Field>
-            <Field>
-              <FieldLabel htmlFor="endDate">Last day</FieldLabel>
+          )}
+        />
+        <Controller
+          name="endDate"
+          control={form.control}
+          render={({ field, fieldState }) => (
+            <Field data-invalid={fieldState.invalid}>
+              <FieldLabel htmlFor={field.name}>Last day</FieldLabel>
               <Input
-                id="endDate"
-                name="endDate"
+                {...field}
+                id={field.name}
                 type="date"
-                required
                 min={startDate || today}
+                aria-invalid={fieldState.invalid}
               />
               {tool.booked.length > 0 && (
                 <FieldDescription>
@@ -99,16 +143,17 @@ export function RequestToolDialog({ tool }: { tool: RequestableTool }) {
                     .join(", ")}
                 </FieldDescription>
               )}
+              <FieldError errors={[fieldState.error]} />
             </Field>
-            {error && <FieldError>{error}</FieldError>}
-          </FieldGroup>
-          <DialogFooter>
-            <Button type="submit" disabled={pending}>
-              Send request
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
-    </Dialog>
+          )}
+        />
+        <FieldError errors={[errors.root]} />
+      </FieldGroup>
+      <DialogFooter>
+        <Button type="submit" disabled={isSubmitting}>
+          Send request
+        </Button>
+      </DialogFooter>
+    </form>
   )
 }

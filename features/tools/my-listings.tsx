@@ -7,7 +7,7 @@ import { EmptyList, ListSkeleton } from "@/components/list-states"
 import { PageHeader } from "@/components/page-header"
 import { api } from "@/convex/_generated/api"
 import { ToolCard } from "@/features/tools/tool-card"
-import { ToolFormDialog } from "@/features/tools/tool-form-dialog"
+import { ToolFormDrawer } from "@/features/tools/tool-form-drawer"
 
 export function MyListings() {
   const tools = useQuery(api.tools.listMine)
@@ -15,7 +15,7 @@ export function MyListings() {
   return (
     <>
       <PageHeader title="My listings" description="Tools you lend out.">
-        <ToolFormDialog />
+        <ToolFormDrawer />
       </PageHeader>
       {!tools ? (
         <ListSkeleton />
@@ -28,7 +28,7 @@ export function MyListings() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {tools.map((tool) => (
             <ToolCard key={tool.id} tool={tool}>
-              <ToolFormDialog tool={tool} />
+              <ToolFormDrawer tool={tool} />
               <ConfirmButton
                 label="Delete"
                 title={`Delete “${tool.name}”?`}
