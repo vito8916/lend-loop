@@ -1,0 +1,45 @@
+src/features/<feature>/
+  components/
+    <feature>-list.tsx
+    <feature>-card.tsx
+    create-<singular-feature>-form.tsx
+  actions/
+    create-<singular-feature>.ts
+    update-<singular-feature>.ts
+    delete-<singular-feature>.ts
+  schemas/
+    <feature>.schema.ts
+  data/
+    get-<feature>.ts
+    get-<singular-feature>-by-id.ts
+  lib/
+    <feature>-mapper.ts
+  types/
+    <feature>.types.ts
+  index.ts
+
+Optional when the feature has roles, ownership, tenant, or contextual access rules:
+
+src/features/<feature>/
+  authorization/
+    <singular-feature>.policy.ts
+    <singular-feature>.policy.test.ts
+
+App-wide primitives used by protected features:
+
+src/server/
+  auth/
+    get-current-actor.ts
+    require-authentication.ts
+  authorization/
+    types.ts
+    permissions.ts
+    role-permissions.ts
+    has-permission.ts
+    authorize.ts
+    authorization-error.ts
+    index.ts
+
+Optional route:
+
+src/app/(dashboard)/<feature>/page.tsx

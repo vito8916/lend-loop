@@ -1,0 +1,7 @@
+interface:
+  display_name: "Next Feature-Sliced Architecture"
+  short_description: "Design feature slices, boundaries, RBAC, policies, and RLS-aware Next.js architecture."
+  brand_color: "#111827"
+  default_prompt: "Use the next-feature-sliced-architecture skill to design, review, create, or migrate this Next.js project, including authorization boundaries when applicable."
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,39 @@
+src/
+  server/
+    auth/
+      get-current-actor.ts
+      require-authentication.ts
+    authorization/
+      authorization-error.ts
+      authorize.ts
+      has-permission.ts
+      permissions.ts
+      role-permissions.ts
+      types.ts
+      index.ts
+
+  features/
+    <feature>/
+      authorization/
+        <singular-feature>.policy.ts
+        <singular-feature>.policy.test.ts
+
+Suggested flow:
+
+Server Action / Route Handler
+  -> validate input
+  -> require authenticated actor
+  -> load resource
+  -> evaluate feature policy
+  -> mutate/read
+  -> audit when needed
+  -> revalidate
+
+Rules:
+
+- Deny by default.
+- Roles grant broad permissions.
+- Feature policies enforce ownership, tenant, and resource-state rules.
+- UI permission checks are UX only; repeat authorization on the server.
+- Keep RLS/database constraints as the final data boundary.
+- Never trust role, user ID, tenant ID, or ownership values from the client.

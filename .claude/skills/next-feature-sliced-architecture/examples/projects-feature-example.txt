@@ -1,0 +1,40 @@
+src/features/projects/
+  components/
+    project-list.tsx
+    project-card.tsx
+    create-project-button.tsx
+    create-project-form.tsx
+  actions/
+    create-project.ts
+    update-project.ts
+    delete-project.ts
+  schemas/
+    project.schema.ts
+  data/
+    get-projects.ts
+    get-project-by-id.ts
+    update-project.ts
+  authorization/
+    project.policy.ts
+    project.policy.test.ts
+  lib/
+    project-limits.ts
+    project-mapper.ts
+  types/
+    project.types.ts
+  index.ts
+
+src/server/auth/
+  get-current-actor.ts
+  require-authentication.ts
+
+src/server/authorization/
+  types.ts
+  permissions.ts
+  role-permissions.ts
+  has-permission.ts
+  authorize.ts
+  authorization-error.ts
+  index.ts
+
+src/app/(dashboard)/projects/page.tsx
