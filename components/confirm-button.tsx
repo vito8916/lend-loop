@@ -10,31 +10,34 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import { useAction } from "@/hooks/use-action"
 
-export function ConfirmButton({
-  label,
-  title,
-  description,
-  success,
-  onConfirm,
-}: {
+type ConfirmProps = {
   label: string
   title: string
   description: string
   success: string
   onConfirm: () => Promise<unknown>
+}
+
+/** Use this directly when something else opens it, such as a menu item. */
+export function ConfirmDialog({
+  label,
+  title,
+  description,
+  success,
+  onConfirm,
+  open,
+  onOpenChange,
+}: ConfirmProps & {
+  open: boolean
+  onOpenChange: (open: boolean) => void
 }) {
-  const [open, setOpen] = useState(false)
   const { pending, run } = useAction()
   return (
-    <AlertDialog open={open} onOpenChange={setOpen}>
-      <AlertDialogTrigger render={<Button variant="destructive" size="sm" />}>
-        {label}
-      </AlertDialogTrigger>
+    <AlertDialog open={open} onOpenChange={onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
@@ -47,7 +50,7 @@ export function ConfirmButton({
             disabled={pending}
             onClick={async () => {
               await run(onConfirm, success)
-              setOpen(false)
+              onOpenChange(false)
             }}
           >
             {label}
@@ -55,5 +58,17 @@ export function ConfirmButton({
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
+  )
+}
+
+export function ConfirmButton(props: ConfirmProps) {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <Button variant="destructive" size="sm" onClick={() => setOpen(true)}>
+        {props.label}
+      </Button>
+      <ConfirmDialog {...props} open={open} onOpenChange={setOpen} />
+    </>
   )
 }

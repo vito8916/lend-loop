@@ -6,7 +6,8 @@ import { EmptyList, ListSkeleton } from "@/components/list-states"
 import { PageHeader } from "@/components/page-header"
 import { Button } from "@/components/ui/button"
 import { api } from "@/convex/_generated/api"
-import { LoanCard, type Loan } from "@/features/loans/loan-card"
+import { LoanCard } from "@/features/loans/loan-card"
+import type { Loan } from "@/features/loans/loan-status"
 import { useAction } from "@/hooks/use-action"
 
 function LenderActions({ loan }: { loan: Loan }) {

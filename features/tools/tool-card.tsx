@@ -1,7 +1,5 @@
 import type { ReactNode } from "react"
-import Image from "next/image"
 import type { FunctionReturnType } from "convex/server"
-import { WrenchIcon } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import {
@@ -15,6 +13,7 @@ import {
 } from "@/components/ui/card"
 import type { api } from "@/convex/_generated/api"
 import { CATEGORY_LABELS, CONDITION_LABELS } from "@/features/tools/labels"
+import { ToolPhoto } from "@/features/tools/tool-photo"
 
 type Tool = FunctionReturnType<typeof api.tools.listMine>[number]
 
@@ -29,20 +28,7 @@ export function ToolCard({
 }) {
   return (
     <Card className="pt-0">
-      <div className="relative flex aspect-video items-center justify-center bg-muted text-muted-foreground">
-        {tool.imageUrl ? (
-          // Already resized before upload, so it needs no optimizing.
-          <Image
-            src={tool.imageUrl}
-            alt={`Photo of ${tool.name}`}
-            fill
-            unoptimized
-            className="object-cover"
-          />
-        ) : (
-          <WrenchIcon aria-hidden="true" />
-        )}
-      </div>
+      <ToolPhoto tool={tool} className="aspect-video" />
       <CardHeader>
         <CardTitle className="break-words">{tool.name}</CardTitle>
         <CardDescription>

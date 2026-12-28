@@ -1,0 +1,74 @@
+"use client"
+
+import { createColumnHelper } from "@tanstack/react-table"
+import { useMutation, useQuery } from "convex/react"
+import type { FunctionReturnType } from "convex/server"
+
+import { DataTable } from "@/components/data-table/data-table"
+import type { Features } from "@/components/data-table/features"
+import { ListSkeleton } from "@/components/list-states"
+import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
+import { api } from "@/convex/_generated/api"
+import { useAction } from "@/hooks/use-action"
+
+type Member = FunctionReturnType<typeof api.users.listForAdmin>[number]
+
+function TrustButton({ member }: { member: Member }) {
+  const setTrusted = useMutation(api.users.setTrustedLender)
+  const { pending, run } = useAction()
+  const trusted = !member.trustedLender
+  return (
+    <Button
+      size="sm"
+      variant="outline"
+      disabled={pending}
+      onClick={() =>
+        run(
+          () => setTrusted({ userId: member.id, trusted }),
+          trusted ? "Marked as Trusted Lender" : "Trusted status removed"
+        )
+      }
+    >
+      {trusted ? "Mark as trusted" : "Remove trust"}
+    </Button>
+  )
+}
+
+const helper = createColumnHelper<Features, Member>()
+const columns = helper.columns([
+  helper.accessor("name", { header: "Name", enableHiding: false }),
+  helper.accessor((member) => (member.role === "admin" ? "Admin" : "Member"), {
+    id: "role",
+    header: "Role",
+    meta: { filter: true },
+  }),
+  helper.accessor(
+    (member) => (member.trustedLender ? "Trusted Lender" : "Not trusted"),
+    {
+      id: "trust",
+      header: "Trust",
+      meta: { filter: true },
+      cell: ({ row, getValue }) =>
+        row.original.trustedLender ? (
+          <Badge variant="outline">{getValue()}</Badge>
+        ) : (
+          <span className="text-muted-foreground">{getValue()}</span>
+        ),
+    }
+  ),
+  helper.display({
+    id: "actions",
+    header: "Actions",
+    enableHiding: false,
+    cell: ({ row }) => <TrustButton member={row.original} />,
+  }),
+])
+
+export function MembersTable() {
+  const members = useQuery(api.users.listForAdmin)
+  if (!members) return <ListSkeleton />
+  return (
+    <DataTable columns={columns} data={members} searchLabel="Search members" />
+  )
+}
