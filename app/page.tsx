@@ -1,19 +1,26 @@
-import { Button } from "@/components/ui/button"
+import { EntryButton } from "@/features/members/entry-button"
+import { PublicToolList } from "@/features/tools/public-tool-list"
 
-export default function Page() {
+export default function HomePage() {
   return (
-    <div className="flex min-h-svh p-6">
-      <div className="flex max-w-md min-w-0 flex-col gap-4 text-sm leading-loose">
-        <div>
-          <h1 className="font-medium">Project ready!</h1>
-          <p>You may now add components and start building.</p>
-          <p>We&apos;ve already added the button component for you.</p>
-          <Button className="mt-2">Button</Button>
-        </div>
-        <div className="font-mono text-xs text-muted-foreground">
-          (Press <kbd>d</kbd> to toggle dark mode)
-        </div>
-      </div>
-    </div>
+    <main className="mx-auto flex max-w-4xl flex-col gap-16 px-6 py-16 sm:py-24">
+      <section className="flex flex-col items-start gap-6">
+        <p className="font-medium">LendLoop</p>
+        <h1 className="max-w-2xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
+          Borrow what you need. Lend what you don’t.
+        </h1>
+        <p className="max-w-xl text-lg text-muted-foreground">
+          Share tools with the people next door. We’ll handle the requests and
+          the reminders.
+        </p>
+        <EntryButton />
+      </section>
+      <section aria-labelledby="available" className="flex flex-col gap-4">
+        <h2 id="available" className="text-xl font-semibold">
+          Available now
+        </h2>
+        <PublicToolList />
+      </section>
+    </main>
   )
 }

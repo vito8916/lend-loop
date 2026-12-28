@@ -1,0 +1,50 @@
+# Local automation stack. Start it with: pnpm n8n:up
+name: lendloop
+
+services:
+  n8n:
+    image: n8nio/n8n:3.7.6
+    entrypoint: ["tini", "--", "sh", "/entrypoint.sh"]
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5678:5678"
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n/workflows:/workflows:ro
+      - ./n8n/entrypoint.sh:/entrypoint.sh:ro
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    environment:
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?run pnpm setup:n8n first}
+      # Only used by the entrypoint, which stores them as n8n credentials and
+      # removes them from the server's environment.
+      N8N_WEBHOOK_SECRET: ${N8N_WEBHOOK_SECRET:?run pnpm setup:n8n first}
+      N8N_CALLBACK_SECRET: ${N8N_CALLBACK_SECRET:?run pnpm setup:n8n first}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      CONVEX_SITE_URL: ${CONVEX_SITE_URL:-http://host.docker.internal:3211}
+      N8N_BLOCK_ENV_ACCESS_IN_NODE: "true"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      GENERIC_TIMEZONE: UTC
+      # Executions contain names and emails, so don't keep them for long.
+      EXECUTIONS_DATA_PRUNE: "true"
+      EXECUTIONS_DATA_MAX_AGE: "72"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5678/healthz/readiness"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 60s
+
+  # Catches every email locally: http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  n8n_data:
