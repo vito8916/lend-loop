@@ -1,17 +1,14 @@
-import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server"
+import { clerkMiddleware } from "@clerk/nextjs/server"
 
-const isMemberRoute = createRouteMatcher([
-  "/tools(.*)",
-  "/listings(.*)",
-  "/requests(.*)",
-  "/incoming(.*)",
-  "/admin(.*)",
-])
+const PUBLIC_PATH = "/"
 
-// Convenience only: this redirects signed-out visitors. Data access is
-// enforced inside the Convex functions.
+// Convenience only: signed-out visitors go straight to sign-in, on every page
+// but the public one. The pages hold no member data. Access to it is enforced
+// inside the Convex functions.
 export default clerkMiddleware(async (auth, request) => {
-  if (isMemberRoute(request)) await auth.protect()
+  if (request.nextUrl.pathname === PUBLIC_PATH) return
+  const { isAuthenticated, redirectToSignIn } = await auth()
+  if (!isAuthenticated) return redirectToSignIn({ returnBackUrl: request.url })
 })
 
 export const config = {

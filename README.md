@@ -203,6 +203,11 @@ which reads its category from the URL.
 - **Abuse:** rate limits on listings and requests, and an audit log of admin
   actions.
 - **Scale and time:** paginate lists (they stop at 200 items today) and use the
-  neighborhood's time zone instead of UTC.
+  neighborhood's time zone instead of UTC. Search, filters and sorting in the
+  admin tables run in the browser, so they only cover the rows that were loaded.
+  With more data I would move them into indexed Convex queries.
+- **Photos:** re-encode them on the server too. The browser removes GPS and other
+  metadata before uploading, but someone who bypasses the app can still upload a
+  JPEG that contains their own.
 - **Secrets:** keep them in a secret manager and support two valid keys during
   rotation.
