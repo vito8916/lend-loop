@@ -7,6 +7,14 @@ them, and n8n sends the notifications and overdue reminders.
 
 Next.js (App Router), Clerk, Convex, n8n, TypeScript, shadcn/ui.
 
+| Public page                                                                      | Tools                                                                   |
+| -------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| ![Public page with tool names and categories only](docs/screenshots/landing.jpg) | ![Tools with their owners and availability](docs/screenshots/tools.jpg) |
+
+| Incoming requests                                                                   | Admin                                                         |
+| ----------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| ![Incoming requests with their notification history](docs/screenshots/incoming.jpg) | ![Admin loans table with filters](docs/screenshots/admin.jpg) |
+
 ## Local setup
 
 You need Node 22+, pnpm, Docker, and a free Clerk account.
