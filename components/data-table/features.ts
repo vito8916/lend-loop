@@ -18,6 +18,7 @@ import {
   sortFn_text,
   tableFeatures,
 } from "@tanstack/react-table"
+import type { ReactNode } from "react"
 import type { LucideIcon } from "lucide-react"
 
 type ColumnMeta = {
@@ -25,6 +26,8 @@ type ColumnMeta = {
   filter?: LucideIcon
   /** Classes for the header and cells, for example to let long text wrap. */
   className?: string
+  /** Stands in for the cell while loading. Defaults to a line of text. */
+  skeleton?: ReactNode
 }
 
 /** TanStack Table is opt-in: only the features listed here are bundled. */

@@ -10,7 +10,6 @@ import {
 import { useConvexAuth, useMutation, useQuery } from "convex/react"
 import { ConvexError } from "convex/values"
 
-import { ListSkeleton } from "@/components/list-states"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { api } from "@/convex/_generated/api"
 
@@ -38,7 +37,14 @@ export function MemberProvider({ children }: { children: ReactNode }) {
  * Holds back member data until the profile exists. Use it inside a page, not in
  * a layout: the rest of the page can then be prerendered and shown at once.
  */
-export function MemberGate({ children }: { children: ReactNode }) {
+export function MemberGate({
+  fallback,
+  children,
+}: {
+  /** Should match what `children` shows while it loads. */
+  fallback: ReactNode
+  children: ReactNode
+}) {
   const { isLoading, isAuthenticated } = useConvexAuth()
   const member = useQuery(api.users.current)
   const error = useContext(ProfileErrorContext)
@@ -52,5 +58,5 @@ export function MemberGate({ children }: { children: ReactNode }) {
       </Alert>
     )
   }
-  return <ListSkeleton />
+  return fallback
 }

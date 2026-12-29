@@ -9,9 +9,14 @@ import {
   UserIcon,
 } from "lucide-react"
 
+import {
+  badgeCellSkeleton,
+  buttonCellSkeleton,
+  photoCellSkeleton,
+} from "@/components/data-table/cell-skeletons"
 import { DataTable } from "@/components/data-table/data-table"
 import type { Features } from "@/components/data-table/features"
-import { EmptyList, ListSkeleton } from "@/components/list-states"
+import { EmptyList } from "@/components/list-states"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -68,6 +73,7 @@ const helper = createColumnHelper<Features, Loan>()
 const columns = helper.columns([
   helper.accessor("toolName", {
     header: "Tool",
+    meta: { skeleton: photoCellSkeleton },
     enableHiding: false,
     cell: ({ row: { original: loan } }) => (
       <ToolCell
@@ -96,7 +102,7 @@ const columns = helper.columns([
   helper.accessor(loanStatusLabel, {
     id: "status",
     header: "Status",
-    meta: { filter: CircleDashedIcon },
+    meta: { filter: CircleDashedIcon, skeleton: badgeCellSkeleton },
     cell: ({ row }) => <LoanStatusBadge loan={row.original} />,
   }),
   helper.accessor(latestAutomation, {
@@ -108,14 +114,20 @@ const columns = helper.columns([
     id: "actions",
     header: "Actions",
     enableHiding: false,
+    meta: { skeleton: buttonCellSkeleton },
     cell: ({ row }) => <ActivityDialog loan={row.original} />,
   }),
 ])
 
+export function LoansTableSkeleton() {
+  return (
+    <DataTable columns={columns} data={undefined} searchLabel="Search loans" />
+  )
+}
+
 export function LoansTable() {
   const loans = useQuery(api.loans.listAll)
-  if (!loans) return <ListSkeleton />
-  if (loans.length === 0) {
+  if (loans?.length === 0) {
     return (
       <EmptyList
         title="No loans yet"

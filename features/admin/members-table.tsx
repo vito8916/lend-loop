@@ -5,9 +5,12 @@ import { useMutation, useQuery } from "convex/react"
 import type { FunctionReturnType } from "convex/server"
 import { BadgeCheckIcon, ShieldIcon } from "lucide-react"
 
+import {
+  buttonCellSkeleton,
+  photoCellSkeleton,
+} from "@/components/data-table/cell-skeletons"
 import { DataTable } from "@/components/data-table/data-table"
 import type { Features } from "@/components/data-table/features"
-import { ListSkeleton } from "@/components/list-states"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { api } from "@/convex/_generated/api"
@@ -41,6 +44,7 @@ const helper = createColumnHelper<Features, Member>()
 const columns = helper.columns([
   helper.accessor("name", {
     header: "Name",
+    meta: { skeleton: photoCellSkeleton },
     enableHiding: false,
     cell: ({ row }) => (
       <div className="flex items-center gap-3">
@@ -74,13 +78,13 @@ const columns = helper.columns([
     id: "actions",
     header: "Actions",
     enableHiding: false,
+    meta: { skeleton: buttonCellSkeleton },
     cell: ({ row }) => <TrustButton member={row.original} />,
   }),
 ])
 
 export function MembersTable() {
   const members = useQuery(api.users.listForAdmin)
-  if (!members) return <ListSkeleton />
   return (
     <DataTable columns={columns} data={members} searchLabel="Search members" />
   )

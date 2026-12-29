@@ -3,15 +3,19 @@
 import { useMutation, useQuery } from "convex/react"
 
 import { ConfirmButton } from "@/components/confirm-button"
-import { EmptyList, ListSkeleton } from "@/components/list-states"
+import { EmptyList } from "@/components/list-states"
 import { api } from "@/convex/_generated/api"
-import { ToolCard } from "@/features/tools/tool-card"
+import {
+  ToolCard,
+  ToolGrid,
+  ToolGridSkeleton,
+} from "@/features/tools/tool-card"
 import { ToolFormDrawer } from "@/features/tools/tool-form-drawer"
 
 export function MyListings() {
   const tools = useQuery(api.tools.listMine)
   const remove = useMutation(api.tools.remove)
-  if (!tools) return <ListSkeleton />
+  if (!tools) return <ToolGridSkeleton page="mine" />
   if (tools.length === 0) {
     return (
       <EmptyList
@@ -21,7 +25,7 @@ export function MyListings() {
     )
   }
   return (
-    <div className="grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
+    <ToolGrid>
       {tools.map((tool) => (
         <ToolCard key={tool.id} tool={tool}>
           <ToolFormDrawer tool={tool} />
@@ -34,6 +38,6 @@ export function MyListings() {
           />
         </ToolCard>
       ))}
-    </div>
+    </ToolGrid>
   )
 }

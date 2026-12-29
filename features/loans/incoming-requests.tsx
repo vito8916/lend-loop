@@ -3,10 +3,10 @@
 import { useMutation, useQuery } from "convex/react"
 
 import { ConfirmButton } from "@/components/confirm-button"
-import { EmptyList, ListSkeleton } from "@/components/list-states"
+import { EmptyList } from "@/components/list-states"
 import { Button } from "@/components/ui/button"
 import { api } from "@/convex/_generated/api"
-import { LoanCard } from "@/features/loans/loan-card"
+import { LoanCard, LoanListSkeleton } from "@/features/loans/loan-card"
 import { LoanGroups } from "@/features/loans/loan-groups"
 import type { Loan } from "@/features/loans/loan-status"
 import { useAction } from "@/hooks/use-action"
@@ -66,7 +66,7 @@ function LenderActions({ loan }: { loan: Loan }) {
 
 export function IncomingRequests() {
   const loans = useQuery(api.loans.listIncoming)
-  if (!loans) return <ListSkeleton />
+  if (!loans) return <LoanListSkeleton />
   if (loans.length === 0) {
     return (
       <EmptyList

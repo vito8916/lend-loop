@@ -2,17 +2,48 @@
 
 import { useQuery } from "convex/react"
 
-import { EmptyList, ListSkeleton } from "@/components/list-states"
+import { EmptyList } from "@/components/list-states"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { api } from "@/convex/_generated/api"
 import { FailuresTable } from "@/features/admin/failures-table"
 import { ListingsTable } from "@/features/admin/listings-table"
-import { LoansTable } from "@/features/admin/loans-table"
+import { LoansTable, LoansTableSkeleton } from "@/features/admin/loans-table"
 import { MembersTable } from "@/features/admin/members-table"
+
+function AdminTabs() {
+  return (
+    <TabsList variant="line" className="w-full justify-start border-b">
+      <TabsTrigger className="flex-none px-3" value="loans">
+        Loans
+      </TabsTrigger>
+      <TabsTrigger className="flex-none px-3" value="listings">
+        Listings
+      </TabsTrigger>
+      <TabsTrigger className="flex-none px-3" value="members">
+        Members
+      </TabsTrigger>
+      <TabsTrigger className="flex-none px-3" value="failures">
+        Failures
+      </TabsTrigger>
+    </TabsList>
+  )
+}
+
+/** The Loans tab while it loads: it's the one that opens first. */
+export function AdminSkeleton() {
+  return (
+    <Tabs defaultValue="loans" className="gap-4" inert>
+      <AdminTabs />
+      <TabsContent value="loans">
+        <LoansTableSkeleton />
+      </TabsContent>
+    </Tabs>
+  )
+}
 
 export function AdminPanel() {
   const member = useQuery(api.users.current)
-  if (!member) return <ListSkeleton />
+  if (!member) return <AdminSkeleton />
   // Hides the page from members. The queries below also check permissions.
   if (member.role !== "admin") {
     return (
@@ -24,20 +55,7 @@ export function AdminPanel() {
   }
   return (
     <Tabs defaultValue="loans" className="gap-4">
-      <TabsList variant="line" className="w-full justify-start border-b">
-        <TabsTrigger className="flex-none px-3" value="loans">
-          Loans
-        </TabsTrigger>
-        <TabsTrigger className="flex-none px-3" value="listings">
-          Listings
-        </TabsTrigger>
-        <TabsTrigger className="flex-none px-3" value="members">
-          Members
-        </TabsTrigger>
-        <TabsTrigger className="flex-none px-3" value="failures">
-          Failures
-        </TabsTrigger>
-      </TabsList>
+      <AdminTabs />
       <TabsContent value="loans">
         <LoansTable />
       </TabsContent>

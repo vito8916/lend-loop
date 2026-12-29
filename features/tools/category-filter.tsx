@@ -13,8 +13,9 @@ export function CategoryFilter({
   onChange,
   categories,
 }: {
-  value: Category | ""
-  onChange: (category: Category | "") => void
+  /** Leave out while the category isn't known yet: nothing is selected. */
+  value?: Category | ""
+  onChange?: (category: Category | "") => void
   /** Only offer these. Leave out to offer every category. */
   categories?: ReadonlySet<Category>
 }) {
@@ -31,7 +32,7 @@ export function CategoryFilter({
           key={category}
           type="button"
           aria-pressed={value === category}
-          onClick={() => onChange(category)}
+          onClick={() => onChange?.(category)}
           className={cn(
             "-mb-px flex h-10 shrink-0 items-center gap-1.5 border-b-2 border-transparent px-2.5 text-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:bg-muted",
             "aria-pressed:border-primary aria-pressed:text-foreground"

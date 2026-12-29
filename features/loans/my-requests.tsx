@@ -3,16 +3,16 @@
 import { useMutation, useQuery } from "convex/react"
 
 import { ConfirmButton } from "@/components/confirm-button"
-import { EmptyList, ListSkeleton } from "@/components/list-states"
+import { EmptyList } from "@/components/list-states"
 import { api } from "@/convex/_generated/api"
-import { LoanCard } from "@/features/loans/loan-card"
+import { LoanCard, LoanListSkeleton } from "@/features/loans/loan-card"
 import { LoanGroups } from "@/features/loans/loan-groups"
 import { utcToday } from "@/lib/format"
 
 export function MyRequests() {
   const loans = useQuery(api.loans.listMyRequests)
   const cancel = useMutation(api.loans.cancel)
-  if (!loans) return <ListSkeleton />
+  if (!loans) return <LoanListSkeleton />
   if (loans.length === 0) {
     return (
       <EmptyList

@@ -15,9 +15,13 @@ import {
 } from "lucide-react"
 
 import { ConfirmDialog } from "@/components/confirm-button"
+import {
+  badgeCellSkeleton,
+  photoCellSkeleton,
+} from "@/components/data-table/cell-skeletons"
 import { DataTable } from "@/components/data-table/data-table"
 import type { Features } from "@/components/data-table/features"
-import { EmptyList, ListSkeleton } from "@/components/list-states"
+import { EmptyList } from "@/components/list-states"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -33,6 +37,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { Skeleton } from "@/components/ui/skeleton"
 import { api } from "@/convex/_generated/api"
 import { ToolCell } from "@/features/admin/tool-cell"
 import { describeBooking } from "@/features/tools/describe-booking"
@@ -119,13 +124,14 @@ const helper = createColumnHelper<Features, Tool>()
 const columns = helper.columns([
   helper.accessor("name", {
     header: "Tool",
+    meta: { skeleton: photoCellSkeleton },
     enableHiding: false,
     cell: ({ row }) => <ToolCell tool={row.original} />,
   }),
   helper.accessor((tool) => CATEGORY_LABELS[tool.category], {
     id: "category",
     header: "Category",
-    meta: { filter: TagIcon },
+    meta: { filter: TagIcon, skeleton: badgeCellSkeleton },
     cell: ({ getValue }) => <Badge variant="secondary">{getValue()}</Badge>,
   }),
   helper.accessor((tool) => CONDITION_LABELS[tool.condition], {
@@ -152,21 +158,29 @@ const columns = helper.columns([
   helper.accessor((tool) => (tool.available ? "Available" : "On loan"), {
     id: "availability",
     header: "Availability",
-    meta: { filter: CalendarCheckIcon },
+    meta: {
+      filter: CalendarCheckIcon,
+      skeleton: (
+        <div className="flex flex-col gap-1">
+          <Skeleton className="h-6 w-18" />
+          <Skeleton className="h-4 w-20" />
+        </div>
+      ),
+    },
     cell: ({ row }) => <Availability tool={row.original} />,
   }),
   helper.display({
     id: "actions",
     header: "Actions",
     enableHiding: false,
+    meta: { skeleton: <Skeleton className="size-8" /> },
     cell: ({ row }) => <ListingActions tool={row.original} />,
   }),
 ])
 
 export function ListingsTable() {
   const tools = useQuery(api.tools.list, {})
-  if (!tools) return <ListSkeleton />
-  if (tools.length === 0) {
+  if (tools?.length === 0) {
     return (
       <EmptyList
         title="No listings yet"

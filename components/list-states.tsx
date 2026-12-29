@@ -7,13 +7,18 @@ import {
   EmptyHeader,
   EmptyTitle,
 } from "@/components/ui/empty"
-import { Skeleton } from "@/components/ui/skeleton"
 
-export function ListSkeleton() {
+/** Announces loading once. The placeholders inside are only visual. */
+export function Loading({
+  className,
+  children,
+}: {
+  className?: string
+  children: ReactNode
+}) {
   return (
-    <div role="status" aria-label="Loading" className="flex flex-col gap-4">
-      <Skeleton className="h-28" />
-      <Skeleton className="h-28" />
+    <div role="status" aria-label="Loading" className={className}>
+      {children}
     </div>
   )
 }

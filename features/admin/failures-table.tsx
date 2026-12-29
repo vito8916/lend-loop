@@ -7,7 +7,7 @@ import { WorkflowIcon } from "lucide-react"
 
 import { DataTable } from "@/components/data-table/data-table"
 import type { Features } from "@/components/data-table/features"
-import { EmptyList, ListSkeleton } from "@/components/list-states"
+import { EmptyList } from "@/components/list-states"
 import { api } from "@/convex/_generated/api"
 import { timeAgo } from "@/lib/format"
 
@@ -33,8 +33,7 @@ const columns = helper.columns([
 
 export function FailuresTable() {
   const failures = useQuery(api.automation.listFailures)
-  if (!failures) return <ListSkeleton />
-  if (failures.length === 0) {
+  if (failures?.length === 0) {
     return (
       <EmptyList
         title="No failures"

@@ -28,6 +28,7 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group"
+import { Skeleton } from "@/components/ui/skeleton"
 import {
   Table,
   TableBody,
@@ -36,6 +37,10 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+
+/** A stable reference, so that loading doesn't rebuild the row model. */
+const NO_ROWS: never[] = []
+const SKELETON_ROWS = [0, 1, 2, 3, 4]
 
 const ARIA_SORT = { asc: "ascending", desc: "descending" } as const
 
@@ -77,18 +82,20 @@ export function DataTable<TData extends RowData & { id: string }>({
   searchLabel,
 }: {
   columns: ColumnDef<Features, TData>[]
-  data: TData[]
+  /** Leave undefined while loading, to show placeholder rows. */
+  data: TData[] | undefined
   searchLabel: string
 }) {
   const table = useTable({
     features,
     columns,
-    data,
+    data: data ?? NO_ROWS,
     getRowId: (row) => row.id,
     globalFilterFn: "includesString",
     defaultColumn: { filterFn: "arrHas" },
   })
   const { columnFilters, globalFilter, pagination } = table.state
+  const loading = !data
   const isFiltered = columnFilters.length > 0 || Boolean(globalFilter)
   const rows = table.getRowModel().rows
   const total = table.getFilteredRowModel().rows.length
@@ -96,7 +103,10 @@ export function DataTable<TData extends RowData & { id: string }>({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col items-start gap-2 sm:flex-row">
+      <div
+        inert={loading}
+        className="flex flex-col items-start gap-2 sm:flex-row"
+      >
         <div className="flex w-full flex-1 flex-wrap items-center gap-2">
           <InputGroup className="w-full sm:w-64">
             <InputGroupInput
@@ -153,7 +163,7 @@ export function DataTable<TData extends RowData & { id: string }>({
         </DropdownMenu>
       </div>
 
-      <div className="overflow-hidden rounded-lg border">
+      <div inert={loading} className="overflow-hidden rounded-lg border">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((group) => (
@@ -186,7 +196,19 @@ export function DataTable<TData extends RowData & { id: string }>({
                 ))}
               </TableRow>
             ))}
-            {rows.length === 0 && (
+            {loading &&
+              SKELETON_ROWS.map((row) => (
+                <TableRow key={row}>
+                  {allColumns.map(({ id, columnDef: { meta } }) => (
+                    <TableCell key={id} className={meta?.className}>
+                      {meta?.skeleton ?? (
+                        <Skeleton className="my-0.5 h-4 w-20" />
+                      )}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))}
+            {!loading && rows.length === 0 && (
               <TableRow>
                 <TableCell
                   colSpan={table.getVisibleLeafColumns().length}
@@ -202,7 +224,9 @@ export function DataTable<TData extends RowData & { id: string }>({
 
       <div className="flex items-center justify-between gap-4 text-sm text-muted-foreground">
         <p role="status">
-          {total} {total === 1 ? "result" : "results"}
+          {loading
+            ? "Loading…"
+            : `${total} ${total === 1 ? "result" : "results"}`}
         </p>
         {table.getPageCount() > 1 && (
           <div className="flex items-center gap-2">
