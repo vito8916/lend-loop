@@ -2,6 +2,12 @@
 
 import { createColumnHelper } from "@tanstack/react-table"
 import { useQuery } from "convex/react"
+import {
+  BellIcon,
+  CircleDashedIcon,
+  HandHelpingIcon,
+  UserIcon,
+} from "lucide-react"
 
 import { DataTable } from "@/components/data-table/data-table"
 import type { Features } from "@/components/data-table/features"
@@ -71,10 +77,13 @@ const columns = helper.columns([
       />
     ),
   }),
-  helper.accessor("lenderName", { header: "Lender", meta: { filter: true } }),
+  helper.accessor("lenderName", {
+    header: "Lender",
+    meta: { filter: HandHelpingIcon },
+  }),
   helper.accessor("borrowerName", {
     header: "Borrower",
-    meta: { filter: true },
+    meta: { filter: UserIcon },
   }),
   helper.accessor("startDate", {
     header: "Dates",
@@ -85,13 +94,13 @@ const columns = helper.columns([
   helper.accessor(loanStatusLabel, {
     id: "status",
     header: "Status",
-    meta: { filter: true },
+    meta: { filter: CircleDashedIcon },
     cell: ({ row }) => <LoanStatusBadge loan={row.original} />,
   }),
   helper.accessor(latestAutomation, {
     id: "automation",
     header: "Last notification",
-    meta: { filter: true },
+    meta: { filter: BellIcon },
   }),
   helper.display({
     id: "actions",

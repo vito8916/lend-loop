@@ -18,10 +18,11 @@ import {
   sortFn_text,
   tableFeatures,
 } from "@tanstack/react-table"
+import type { LucideIcon } from "lucide-react"
 
 type ColumnMeta = {
-  /** Adds a multi-select filter for this column to the toolbar. */
-  filter?: boolean
+  /** Adds a multi-select filter with this icon to the toolbar. */
+  filter?: LucideIcon
   /** Classes for the header and cells, for example to let long text wrap. */
   className?: string
 }

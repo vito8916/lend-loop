@@ -1,5 +1,5 @@
 import type { Column, RowData } from "@tanstack/react-table"
-import { ListFilterIcon } from "lucide-react"
+import type { LucideIcon } from "lucide-react"
 
 import type { Features } from "@/components/data-table/features"
 import { Badge } from "@/components/ui/badge"
@@ -22,8 +22,10 @@ import {
 /** Multi-select filter. Its options and counts come from the column's data. */
 export function FacetedFilter<TData extends RowData>({
   column,
+  icon: Icon,
 }: {
   column: Column<Features, TData>
+  icon: LucideIcon
 }) {
   const title = String(column.columnDef.header)
   const counts = column.getFacetedUniqueValues()
@@ -42,7 +44,7 @@ export function FacetedFilter<TData extends RowData>({
   return (
     <Popover>
       <PopoverTrigger render={<Button variant="outline" />}>
-        <ListFilterIcon data-icon="inline-start" />
+        <Icon data-icon="inline-start" />
         {title}
         {selected.length > 0 && (
           <Badge variant="secondary">

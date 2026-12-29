@@ -3,6 +3,7 @@
 import { createColumnHelper } from "@tanstack/react-table"
 import { useQuery } from "convex/react"
 import type { FunctionReturnType } from "convex/server"
+import { WorkflowIcon } from "lucide-react"
 
 import { DataTable } from "@/components/data-table/data-table"
 import type { Features } from "@/components/data-table/features"
@@ -17,7 +18,7 @@ const columns = helper.columns([
   helper.accessor("source", {
     header: "Source",
     enableHiding: false,
-    meta: { filter: true, className: "whitespace-normal" },
+    meta: { filter: WorkflowIcon, className: "whitespace-normal" },
   }),
   helper.accessor("message", {
     header: "Error",

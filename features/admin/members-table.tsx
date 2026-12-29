@@ -3,6 +3,7 @@
 import { createColumnHelper } from "@tanstack/react-table"
 import { useMutation, useQuery } from "convex/react"
 import type { FunctionReturnType } from "convex/server"
+import { BadgeCheckIcon, ShieldIcon } from "lucide-react"
 
 import { DataTable } from "@/components/data-table/data-table"
 import type { Features } from "@/components/data-table/features"
@@ -53,14 +54,14 @@ const columns = helper.columns([
   helper.accessor((member) => (member.role === "admin" ? "Admin" : "Member"), {
     id: "role",
     header: "Role",
-    meta: { filter: true },
+    meta: { filter: ShieldIcon },
   }),
   helper.accessor(
     (member) => (member.trustedLender ? "Trusted Lender" : "Not trusted"),
     {
       id: "trust",
       header: "Trust",
-      meta: { filter: true },
+      meta: { filter: BadgeCheckIcon },
       cell: ({ row, getValue }) =>
         row.original.trustedLender ? (
           <Badge variant="outline">{getValue()}</Badge>

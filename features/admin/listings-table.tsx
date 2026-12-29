@@ -4,7 +4,16 @@ import { useState } from "react"
 import { createColumnHelper } from "@tanstack/react-table"
 import { useMutation, useQuery } from "convex/react"
 import type { FunctionReturnType } from "convex/server"
-import { BadgeCheckIcon, EllipsisIcon, EyeIcon, Trash2Icon } from "lucide-react"
+import {
+  BadgeCheckIcon,
+  CalendarCheckIcon,
+  EllipsisIcon,
+  EyeIcon,
+  GaugeIcon,
+  TagIcon,
+  Trash2Icon,
+  UserIcon,
+} from "lucide-react"
 
 import { ConfirmDialog } from "@/components/confirm-button"
 import { DataTable } from "@/components/data-table/data-table"
@@ -114,17 +123,17 @@ const columns = helper.columns([
   helper.accessor((tool) => CATEGORY_LABELS[tool.category], {
     id: "category",
     header: "Category",
-    meta: { filter: true },
+    meta: { filter: TagIcon },
     cell: ({ getValue }) => <Badge variant="secondary">{getValue()}</Badge>,
   }),
   helper.accessor((tool) => CONDITION_LABELS[tool.condition], {
     id: "condition",
     header: "Condition",
-    meta: { filter: true },
+    meta: { filter: GaugeIcon },
   }),
   helper.accessor("ownerName", {
     header: "Owner",
-    meta: { filter: true },
+    meta: { filter: UserIcon },
     cell: ({ row }) => (
       <span className="flex items-center gap-1.5">
         {row.original.ownerName}
@@ -141,7 +150,7 @@ const columns = helper.columns([
   helper.accessor((tool) => (tool.available ? "Available" : "On loan"), {
     id: "availability",
     header: "Availability",
-    meta: { filter: true },
+    meta: { filter: CalendarCheckIcon },
     cell: ({ row }) => <Availability tool={row.original} />,
   }),
   helper.display({

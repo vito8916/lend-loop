@@ -110,11 +110,14 @@ export function DataTable<TData extends RowData & { id: string }>({
               <SearchIcon />
             </InputGroupAddon>
           </InputGroup>
-          {allColumns
-            .filter((column) => column.columnDef.meta?.filter)
-            .map((column) => (
-              <FacetedFilter key={column.id} column={column} />
-            ))}
+          {allColumns.map((column) => {
+            const icon = column.columnDef.meta?.filter
+            return (
+              icon && (
+                <FacetedFilter key={column.id} column={column} icon={icon} />
+              )
+            )
+          })}
           {isFiltered && (
             <Button
               variant="ghost"
