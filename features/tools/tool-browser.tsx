@@ -1,35 +1,33 @@
 "use client"
 
-import { useState } from "react"
 import Link from "next/link"
+import { useSearchParams } from "next/navigation"
 import { cn } from "cn"
 import { useQuery } from "convex/react"
 import { BadgeCheckIcon } from "lucide-react"
 
 import { EmptyList, ListSkeleton } from "@/components/list-states"
-import { PageHeader } from "@/components/page-header"
 import { buttonVariants } from "@/components/ui/button"
 import { api } from "@/convex/_generated/api"
 import { RequestToolDialog } from "@/features/loans/request-tool-dialog"
 import { MemberPhoto } from "@/features/members/member-photo"
 import { CategoryFilter } from "@/features/tools/category-filter"
-import type { Category } from "@/features/tools/labels"
+import { isCategory, type Category } from "@/features/tools/labels"
 import { ToolCard } from "@/features/tools/tool-card"
 
-export function ToolBrowser({
-  initialCategory,
-}: {
-  initialCategory: Category | ""
-}) {
-  const [category, setCategory] = useState(initialCategory)
+/** Kept in the URL, so links can open a category and a reload keeps it. */
+function selectCategory(category: Category | "") {
+  const url = category ? `/tools?category=${category}` : "/tools"
+  window.history.replaceState(null, "", url)
+}
+
+export function ToolBrowser() {
+  const param = useSearchParams().get("category")
+  const category = isCategory(param) ? param : ""
   const tools = useQuery(api.tools.list, category ? { category } : {})
   return (
     <>
-      <PageHeader
-        title="Tools"
-        description="Everything your neighbors share."
-      />
-      <CategoryFilter value={category} onChange={setCategory} />
+      <CategoryFilter value={category} onChange={selectCategory} />
       {!tools ? (
         <ListSkeleton />
       ) : tools.length === 0 ? (

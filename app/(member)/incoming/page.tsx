@@ -1,9 +1,21 @@
 import type { Metadata } from "next"
 
+import { PageHeader } from "@/components/page-header"
 import { IncomingRequests } from "@/features/loans/incoming-requests"
+import { MemberGate } from "@/features/members/member-gate"
 
 export const metadata: Metadata = { title: "Incoming requests" }
 
 export default function Page() {
-  return <IncomingRequests />
+  return (
+    <>
+      <PageHeader
+        title="Incoming requests"
+        description="Neighbors who want to borrow your tools."
+      />
+      <MemberGate>
+        <IncomingRequests />
+      </MemberGate>
+    </>
+  )
 }

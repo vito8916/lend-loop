@@ -1,7 +1,5 @@
 "use client"
 
-import { useState } from "react"
-
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -13,6 +11,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import { useAction } from "@/hooks/use-action"
+import { useTransientState } from "@/hooks/use-transient-state"
 
 type ConfirmProps = {
   label: string
@@ -62,7 +61,7 @@ export function ConfirmDialog({
 }
 
 export function ConfirmButton(props: ConfirmProps) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useTransientState(false)
   return (
     <>
       <Button variant="destructive" size="sm" onClick={() => setOpen(true)}>

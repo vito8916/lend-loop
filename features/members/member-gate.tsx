@@ -1,20 +1,27 @@
 "use client"
 
-import { useEffect, useState, type ReactNode } from "react"
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react"
 import { useConvexAuth, useMutation, useQuery } from "convex/react"
 import { ConvexError } from "convex/values"
 
+import { ListSkeleton } from "@/components/list-states"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Spinner } from "@/components/ui/spinner"
 import { api } from "@/convex/_generated/api"
 
 const RELOAD_HINT = "Reload the page, or sign out and sign in again."
 
-/** Waits until Convex has verified the session and the member's profile exists. */
-export function MemberGate({ children }: { children: ReactNode }) {
-  const { isLoading, isAuthenticated } = useConvexAuth()
+const ProfileErrorContext = createContext<string | undefined>(undefined)
+
+/** Creates or refreshes the member's profile once Convex has verified them. */
+export function MemberProvider({ children }: { children: ReactNode }) {
+  const { isAuthenticated } = useConvexAuth()
   const ensureCurrent = useMutation(api.users.ensureCurrent)
-  const member = useQuery(api.users.current)
   const [error, setError] = useState<string>()
 
   useEffect(() => {
@@ -23,6 +30,18 @@ export function MemberGate({ children }: { children: ReactNode }) {
       setError(cause instanceof ConvexError ? String(cause.data) : RELOAD_HINT)
     )
   }, [isAuthenticated, ensureCurrent])
+
+  return <ProfileErrorContext value={error}>{children}</ProfileErrorContext>
+}
+
+/**
+ * Holds back member data until the profile exists. Use it inside a page, not in
+ * a layout: the rest of the page can then be prerendered and shown at once.
+ */
+export function MemberGate({ children }: { children: ReactNode }) {
+  const { isLoading, isAuthenticated } = useConvexAuth()
+  const member = useQuery(api.users.current)
+  const error = useContext(ProfileErrorContext)
 
   if (member && !error) return children
   if (error || (!isLoading && !isAuthenticated)) {
@@ -33,9 +52,5 @@ export function MemberGate({ children }: { children: ReactNode }) {
       </Alert>
     )
   }
-  return (
-    <div className="flex justify-center py-24">
-      <Spinner />
-    </div>
-  )
+  return <ListSkeleton />
 }

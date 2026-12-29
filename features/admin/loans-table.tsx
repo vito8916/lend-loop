@@ -29,6 +29,7 @@ import {
   loanStatusLabel,
   type Loan,
 } from "@/features/loans/loan-status"
+import { useTransientState } from "@/hooks/use-transient-state"
 import { formatRange } from "@/lib/format"
 
 function latestAutomation(loan: Loan) {
@@ -39,8 +40,9 @@ function latestAutomation(loan: Loan) {
 }
 
 function ActivityDialog({ loan }: { loan: Loan }) {
+  const [open, setOpen] = useTransientState(false)
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={<Button variant="outline" size="sm" />}>
         Activity
       </DialogTrigger>

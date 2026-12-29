@@ -1,6 +1,5 @@
 "use client"
 
-import { useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation } from "convex/react"
 import { Controller, useForm } from "react-hook-form"
@@ -39,6 +38,7 @@ import { toolSchema, type ToolValues } from "@/features/tools/tool-schema"
 import { uploadPhoto } from "@/features/tools/upload-photo"
 import { errorMessage } from "@/hooks/use-action"
 import { useIsMobile } from "@/hooks/use-mobile"
+import { useTransientState } from "@/hooks/use-transient-state"
 
 type EditableTool = {
   id: Id<"tools">
@@ -51,7 +51,7 @@ type EditableTool = {
 
 /** Creates a listing, or edits `tool` when one is given. */
 export function ToolFormDrawer({ tool }: { tool?: EditableTool }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useTransientState(false)
   const isMobile = useIsMobile()
   return (
     <Drawer

@@ -1,6 +1,5 @@
 "use client"
 
-import { useState } from "react"
 import { createColumnHelper } from "@tanstack/react-table"
 import { useMutation, useQuery } from "convex/react"
 import type { FunctionReturnType } from "convex/server"
@@ -39,6 +38,7 @@ import { ToolCell } from "@/features/admin/tool-cell"
 import { describeBooking } from "@/features/tools/describe-booking"
 import { CATEGORY_LABELS, CONDITION_LABELS } from "@/features/tools/labels"
 import { ToolPhoto } from "@/features/tools/tool-photo"
+import { useTransientState } from "@/hooks/use-transient-state"
 
 type Tool = FunctionReturnType<typeof api.tools.list>[number]
 
@@ -57,7 +57,9 @@ function Availability({ tool }: { tool: Tool }) {
 
 function ListingActions({ tool }: { tool: Tool }) {
   const remove = useMutation(api.tools.remove)
-  const [dialog, setDialog] = useState<"details" | "remove" | null>(null)
+  const [dialog, setDialog] = useTransientState<"details" | "remove" | null>(
+    null
+  )
   const close = () => setDialog(null)
   return (
     <>

@@ -4,7 +4,6 @@ import { useMutation, useQuery } from "convex/react"
 
 import { ConfirmButton } from "@/components/confirm-button"
 import { EmptyList, ListSkeleton } from "@/components/list-states"
-import { PageHeader } from "@/components/page-header"
 import { Button } from "@/components/ui/button"
 import { api } from "@/convex/_generated/api"
 import { LoanCard } from "@/features/loans/loan-card"
@@ -67,41 +66,31 @@ function LenderActions({ loan }: { loan: Loan }) {
 
 export function IncomingRequests() {
   const loans = useQuery(api.loans.listIncoming)
-  return (
-    <>
-      <PageHeader
-        title="Incoming requests"
-        description="Neighbors who want to borrow your tools."
+  if (!loans) return <ListSkeleton />
+  if (loans.length === 0) {
+    return (
+      <EmptyList
+        title="No incoming requests"
+        description="You’ll get a notification when someone asks."
       />
-      {!loans ? (
-        <ListSkeleton />
-      ) : loans.length === 0 ? (
-        <EmptyList
-          title="No incoming requests"
-          description="You’ll get a notification when someone asks."
-        />
-      ) : (
-        <LoanGroups
-          loans={loans}
-          titles={{
-            waiting: "Needs your answer",
-            active: "Approved",
-            past: "Past",
-          }}
-        >
-          {(loan) => (
-            <LoanCard
-              key={loan.id}
-              loan={loan}
-              people={`For ${loan.borrowerName}`}
-            >
-              {(loan.status === "requested" || loan.status === "approved") && (
-                <LenderActions loan={loan} />
-              )}
-            </LoanCard>
+    )
+  }
+  return (
+    <LoanGroups
+      loans={loans}
+      titles={{
+        waiting: "Needs your answer",
+        active: "Approved",
+        past: "Past",
+      }}
+    >
+      {(loan) => (
+        <LoanCard key={loan.id} loan={loan} people={`For ${loan.borrowerName}`}>
+          {(loan.status === "requested" || loan.status === "approved") && (
+            <LenderActions loan={loan} />
           )}
-        </LoanGroups>
+        </LoanCard>
       )}
-    </>
+    </LoanGroups>
   )
 }

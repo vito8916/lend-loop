@@ -3,7 +3,6 @@
 import { useQuery } from "convex/react"
 
 import { EmptyList, ListSkeleton } from "@/components/list-states"
-import { PageHeader } from "@/components/page-header"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { api } from "@/convex/_generated/api"
 import { FailuresTable } from "@/features/admin/failures-table"
@@ -24,36 +23,33 @@ export function AdminPanel() {
     )
   }
   return (
-    <>
-      <PageHeader title="Admin" description="Loans, listings and members." />
-      <Tabs defaultValue="loans" className="gap-4">
-        <TabsList variant="line" className="w-full justify-start border-b">
-          <TabsTrigger className="flex-none px-3" value="loans">
-            Loans
-          </TabsTrigger>
-          <TabsTrigger className="flex-none px-3" value="listings">
-            Listings
-          </TabsTrigger>
-          <TabsTrigger className="flex-none px-3" value="members">
-            Members
-          </TabsTrigger>
-          <TabsTrigger className="flex-none px-3" value="failures">
-            Failures
-          </TabsTrigger>
-        </TabsList>
-        <TabsContent value="loans">
-          <LoansTable />
-        </TabsContent>
-        <TabsContent value="listings">
-          <ListingsTable />
-        </TabsContent>
-        <TabsContent value="members">
-          <MembersTable />
-        </TabsContent>
-        <TabsContent value="failures">
-          <FailuresTable />
-        </TabsContent>
-      </Tabs>
-    </>
+    <Tabs defaultValue="loans" className="gap-4">
+      <TabsList variant="line" className="w-full justify-start border-b">
+        <TabsTrigger className="flex-none px-3" value="loans">
+          Loans
+        </TabsTrigger>
+        <TabsTrigger className="flex-none px-3" value="listings">
+          Listings
+        </TabsTrigger>
+        <TabsTrigger className="flex-none px-3" value="members">
+          Members
+        </TabsTrigger>
+        <TabsTrigger className="flex-none px-3" value="failures">
+          Failures
+        </TabsTrigger>
+      </TabsList>
+      <TabsContent value="loans">
+        <LoansTable />
+      </TabsContent>
+      <TabsContent value="listings">
+        <ListingsTable />
+      </TabsContent>
+      <TabsContent value="members">
+        <MembersTable />
+      </TabsContent>
+      <TabsContent value="failures">
+        <FailuresTable />
+      </TabsContent>
+    </Tabs>
   )
 }

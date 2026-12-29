@@ -131,6 +131,13 @@ dates can't both succeed. An overdue tool stays unavailable until its lender
 marks it returned. Until an approved loan starts, either side can cancel it, and
 it can't be marked returned. Dates are UTC calendar days.
 
+**Rendering.** Cache Components and Partial Prefetching are on, so every page is a
+static shell that Next.js can prefetch, and moving between pages doesn't wait for
+the server. Data then loads in the browser through Convex subscriptions. I don't
+use `"use cache"`: the data is live and mostly private to a member, so a cached
+copy would be stale or risky. The only `<Suspense>` boundary is on **Tools**,
+which reads its category from the URL.
+
 **Reliability.**
 
 - The notification is saved in the same transaction as the loan change (an

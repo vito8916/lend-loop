@@ -1,6 +1,5 @@
 "use client"
 
-import { useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation } from "convex/react"
 import { Controller, useForm, useWatch } from "react-hook-form"
@@ -30,6 +29,7 @@ import type { Id } from "@/convex/_generated/dataModel"
 import type { Category } from "@/features/tools/labels"
 import { ToolPhoto } from "@/features/tools/tool-photo"
 import { errorMessage } from "@/hooks/use-action"
+import { useTransientState } from "@/hooks/use-transient-state"
 import { formatRange, utcToday } from "@/lib/format"
 
 type RequestableTool = {
@@ -57,7 +57,7 @@ const requestSchema = z
 type RequestValues = z.infer<typeof requestSchema>
 
 export function RequestToolDialog({ tool }: { tool: RequestableTool }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useTransientState(false)
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={<Button size="sm" />}>

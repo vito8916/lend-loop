@@ -1,4 +1,4 @@
-import type { ReactNode } from "react"
+import { useId, type ReactNode } from "react"
 
 import type { Loan } from "@/features/loans/loan-status"
 
@@ -19,16 +19,18 @@ export function LoanGroups({
   titles: Record<Stage, string>
   children: (loan: Loan) => ReactNode
 }) {
+  // Both loan pages can be in the document at once, one of them hidden.
+  const id = useId()
   return (["waiting", "active", "past"] as const).map((stage) => {
     const group = loans.filter((loan) => stageOf(loan) === stage)
     if (group.length === 0) return null
     return (
       <section
         key={stage}
-        aria-labelledby={`loans-${stage}`}
+        aria-labelledby={`${id}-${stage}`}
         className="flex flex-col gap-3"
       >
-        <h2 id={`loans-${stage}`} className="font-semibold">
+        <h2 id={`${id}-${stage}`} className="font-semibold">
           {titles[stage]}
         </h2>
         {group.map(children)}
