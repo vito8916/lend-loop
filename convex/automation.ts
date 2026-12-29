@@ -25,9 +25,12 @@ export const getPayload = internalQuery({
     if (!event || event.status !== "pending" || !event.loanStatus) return null
     const loan = await ctx.db.get(event.loanId)
     if (!loan) return null
-    // The lender hears about new and cancelled requests, the borrower the rest.
-    const notifyLender =
-      event.loanStatus === "requested" || event.loanStatus === "cancelled"
+    // Whoever cancels already knows, so the other side is told. Otherwise the
+    // lender hears about new requests, and the borrower about the rest.
+    const cancelled = event.loanStatus === "cancelled"
+    const notifyLender = cancelled
+      ? loan.cancelledBy !== "lender"
+      : event.loanStatus === "requested"
     const [tool, recipient] = await Promise.all([
       ctx.db.get(loan.toolId),
       ctx.db.get(notifyLender ? loan.lenderId : loan.borrowerId),
@@ -35,6 +38,7 @@ export const getPayload = internalQuery({
     return {
       key: event.key,
       status: event.loanStatus,
+      cancelledBy: cancelled ? loan.cancelledBy : undefined,
       toolName: tool?.name ?? "a tool",
       startDate: loan.startDate,
       endDate: loan.endDate,

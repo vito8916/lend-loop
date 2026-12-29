@@ -151,8 +151,8 @@ describe("access control", () => {
     )
   })
 
-  test("only the lender decides, and only the borrower cancels", async () => {
-    const { olive, ben, cara, ada, toolId } = await setup()
+  test("only the lender decides, and outsiders can't cancel", async () => {
+    const { ben, cara, ada, toolId } = await setup()
     const loanId = await ben.mutation(api.loans.request, { toolId, ...RANGE })
     for (const actor of [ben, cara, ada]) {
       for (const action of [
@@ -165,9 +165,11 @@ describe("access control", () => {
         )
       }
     }
-    await expect(olive.mutation(api.loans.cancel, { loanId })).rejects.toThrow(
-      "not found"
-    )
+    for (const actor of [cara, ada]) {
+      await expect(
+        actor.mutation(api.loans.cancel, { loanId })
+      ).rejects.toThrow("not found")
+    }
     expect(await cara.query(api.loans.listMyRequests, {})).toEqual([])
     expect(await cara.query(api.loans.listIncoming, {})).toEqual([])
   })
@@ -301,11 +303,30 @@ describe("loan rules", () => {
     await expect(
       olive.mutation(api.loans.approve, { loanId: second })
     ).rejects.toThrow("already booked")
-    await olive.mutation(api.loans.markReturned, { loanId: first })
+    await olive.mutation(api.loans.cancel, { loanId: first })
     await olive.mutation(api.loans.approve, { loanId: second })
     await expect(
       olive.mutation(api.loans.decline, { loanId: second })
     ).rejects.toThrow("already approved")
+  })
+
+  test("a loan is cancelled before it starts, and returned after", async () => {
+    const { olive, ben, toolId } = await setup()
+    const loanId = await ben.mutation(api.loans.request, { toolId, ...RANGE })
+    await expect(olive.mutation(api.loans.cancel, { loanId })).rejects.toThrow(
+      "Decline"
+    )
+    await olive.mutation(api.loans.approve, { loanId })
+    await expect(
+      olive.mutation(api.loans.markReturned, { loanId })
+    ).rejects.toThrow("hasn't started")
+    vi.setSystemTime(new Date(`${RANGE.startDate}T00:00:00Z`))
+    for (const actor of [olive, ben]) {
+      await expect(
+        actor.mutation(api.loans.cancel, { loanId })
+      ).rejects.toThrow("already started")
+    }
+    await olive.mutation(api.loans.markReturned, { loanId })
   })
 
   test("an overdue tool stays unavailable until it is returned", async () => {
@@ -323,7 +344,7 @@ describe("loan rules", () => {
       })
     ).rejects.toThrow("already booked")
     await expect(olive.mutation(api.tools.remove, { toolId })).rejects.toThrow(
-      "Mark it returned"
+      "mark it returned"
     )
     await olive.mutation(api.loans.markReturned, { loanId })
     expect(await t.query(api.tools.listPublic, {})).toHaveLength(1)
@@ -351,6 +372,26 @@ describe("outbound notifications", () => {
       ...RANGE,
       recipient: { name: "Olive", email: "olive@example.com" },
     })
+  })
+
+  test("a cancellation goes to the side that didn't cancel", async () => {
+    const { olive, ben, toolId, flush } = await setup()
+    for (const [actor, cancelledBy, name] of [
+      [olive, "lender", "Ben"],
+      [ben, "borrower", "Olive"],
+    ] as const) {
+      const loanId = await ben.mutation(api.loans.request, { toolId, ...RANGE })
+      await olive.mutation(api.loans.approve, { loanId })
+      await flush()
+      await actor.mutation(api.loans.cancel, { loanId })
+      await flush()
+      const body = n8n.mock.lastCall![1]!.body as string
+      expect(JSON.parse(body)).toMatchObject({
+        status: "cancelled",
+        cancelledBy,
+        recipient: { name },
+      })
+    }
   })
 
   test("retries, then surfaces the failure to admins", async () => {

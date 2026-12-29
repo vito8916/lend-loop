@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery } from "convex/react"
 
+import { ConfirmButton } from "@/components/confirm-button"
 import { EmptyList, ListSkeleton } from "@/components/list-states"
 import { PageHeader } from "@/components/page-header"
 import { Button } from "@/components/ui/button"
@@ -10,10 +11,12 @@ import { LoanCard } from "@/features/loans/loan-card"
 import { LoanGroups } from "@/features/loans/loan-groups"
 import type { Loan } from "@/features/loans/loan-status"
 import { useAction } from "@/hooks/use-action"
+import { utcToday } from "@/lib/format"
 
 function LenderActions({ loan }: { loan: Loan }) {
   const approve = useMutation(api.loans.approve)
   const decline = useMutation(api.loans.decline)
+  const cancel = useMutation(api.loans.cancel)
   const markReturned = useMutation(api.loans.markReturned)
   const { pending, run } = useAction()
   const target = { loanId: loan.id }
@@ -37,6 +40,17 @@ function LenderActions({ loan }: { loan: Loan }) {
           Decline
         </Button>
       </>
+    )
+  }
+  if (loan.startDate > utcToday()) {
+    return (
+      <ConfirmButton
+        label="Cancel loan"
+        title={`Cancel the loan of “${loan.toolName}”?`}
+        description={`${loan.borrowerName} will be notified.`}
+        success="Loan cancelled"
+        onConfirm={() => cancel(target)}
+      />
     )
   }
   return (

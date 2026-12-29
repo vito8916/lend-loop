@@ -222,7 +222,7 @@ export const remove = mutation({
         .first()
       if (open) {
         throw new ConvexError(
-          "This tool has an approved loan. Mark it returned first."
+          "This tool has an approved loan. Cancel it or mark it returned first."
         )
       }
     }

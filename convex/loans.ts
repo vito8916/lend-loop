@@ -30,14 +30,10 @@ async function assertNoConflict(
   }
 }
 
-async function requireLoanAs(
-  ctx: MutationCtx,
-  loanId: Id<"loans">,
-  party: "lenderId" | "borrowerId"
-) {
+async function requireLoanAsLender(ctx: MutationCtx, loanId: Id<"loans">) {
   const user = await requireUser(ctx)
   const loan = await ctx.db.get(loanId)
-  if (!loan || loan[party] !== user._id) {
+  if (!loan || loan.lenderId !== user._id) {
     throw new ConvexError("Request not found.")
   }
   return loan
@@ -149,7 +145,7 @@ export const approve = mutation({
   args: { loanId: v.id("loans") },
   returns: v.null(),
   handler: async (ctx, { loanId }) => {
-    const loan = await requireLoanAs(ctx, loanId, "lenderId")
+    const loan = await requireLoanAsLender(ctx, loanId)
     if (loan.status === "requested") {
       if (loan.endDate < today()) {
         throw new ConvexError("These dates have already passed.")
@@ -165,7 +161,7 @@ export const decline = mutation({
   args: { loanId: v.id("loans") },
   returns: v.null(),
   handler: async (ctx, { loanId }) => {
-    const loan = await requireLoanAs(ctx, loanId, "lenderId")
+    const loan = await requireLoanAsLender(ctx, loanId)
     await changeLoanStatus(ctx, loan, "declined")
     return null
   },
@@ -176,22 +172,37 @@ export const markReturned = mutation({
   args: { loanId: v.id("loans") },
   returns: v.null(),
   handler: async (ctx, { loanId }) => {
-    const loan = await requireLoanAs(ctx, loanId, "lenderId")
+    const loan = await requireLoanAsLender(ctx, loanId)
+    if (loan.status === "approved" && loan.startDate > today()) {
+      throw new ConvexError("This loan hasn't started yet. Cancel it instead.")
+    }
     await changeLoanStatus(ctx, loan, "returned")
     return null
   },
 })
 
-/** Borrowers can back out until the loan starts. */
+/** Either side can back out of an approved loan until it starts. */
 export const cancel = mutation({
   args: { loanId: v.id("loans") },
   returns: v.null(),
   handler: async (ctx, { loanId }) => {
-    const loan = await requireLoanAs(ctx, loanId, "borrowerId")
+    const user = await requireUser(ctx)
+    const loan = await ctx.db.get(loanId)
+    const isLender = loan?.lenderId === user._id
+    if (!loan || (!isLender && loan.borrowerId !== user._id)) {
+      throw new ConvexError("Request not found.")
+    }
+    if (isLender && loan.status === "requested") {
+      throw new ConvexError("Decline this request instead.")
+    }
     if (loan.status === "approved" && loan.startDate <= today()) {
       throw new ConvexError("This loan has already started.")
     }
     await changeLoanStatus(ctx, loan, "cancelled")
+    // The notification goes to the other side, and says who cancelled.
+    await ctx.db.patch(loanId, {
+      cancelledBy: isLender ? "lender" : "borrower",
+    })
     return null
   },
 })

@@ -128,7 +128,8 @@ n8n/            Workflow JSON, and the entrypoint that imports it
 `cancelled` as exits. All transitions go through `convex/lib/loanStatus.ts`.
 Convex mutations are serializable transactions, so two approvals for overlapping
 dates can't both succeed. An overdue tool stays unavailable until its lender
-marks it returned. Dates are UTC calendar days.
+marks it returned. Until an approved loan starts, either side can cancel it, and
+it can't be marked returned. Dates are UTC calendar days.
 
 **Reliability.**
 

@@ -68,6 +68,9 @@ export default defineSchema({
     startDate: v.string(),
     endDate: v.string(),
     status: loanStatusValidator,
+    cancelledBy: v.optional(
+      v.union(v.literal("lender"), v.literal("borrower"))
+    ),
   })
     .index("by_tool_status", ["toolId", "status"])
     .index("by_lender", ["lenderId"])
