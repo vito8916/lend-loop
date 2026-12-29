@@ -21,6 +21,7 @@ export const ensureCurrent = mutation({
     const profile = {
       name: identity.name || identity.givenName || "Neighbor",
       email: identity.email,
+      pictureUrl: identity.pictureUrl,
     }
     const existing = await ctx.db
       .query("users")
@@ -37,7 +38,8 @@ export const ensureCurrent = mutation({
       })
     } else if (
       existing.name !== profile.name ||
-      existing.email !== profile.email
+      existing.email !== profile.email ||
+      existing.pictureUrl !== profile.pictureUrl
     ) {
       await ctx.db.patch(existing._id, profile)
     }
@@ -63,6 +65,7 @@ export const listForAdmin = query({
     return users.map((user) => ({
       id: user._id,
       name: user.name,
+      pictureUrl: user.pictureUrl ?? null,
       role: user.role,
       trustedLender: user.trustedLender,
     }))

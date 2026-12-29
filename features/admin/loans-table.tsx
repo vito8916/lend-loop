@@ -16,6 +16,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import { api } from "@/convex/_generated/api"
+import { ToolCell } from "@/features/admin/tool-cell"
 import {
   LoanActivity,
   LoanStatusBadge,
@@ -41,7 +42,7 @@ function ActivityDialog({ loan }: { loan: Loan }) {
         <DialogHeader>
           <DialogTitle>{loan.toolName}</DialogTitle>
           <DialogDescription>
-            {loan.lenderName} to {loan.borrowerName} ·{" "}
+            {loan.lenderName} to {loan.borrowerName},{" "}
             {formatRange(loan.startDate, loan.endDate)}
           </DialogDescription>
         </DialogHeader>
@@ -57,7 +58,19 @@ function ActivityDialog({ loan }: { loan: Loan }) {
 
 const helper = createColumnHelper<Features, Loan>()
 const columns = helper.columns([
-  helper.accessor("toolName", { header: "Tool", enableHiding: false }),
+  helper.accessor("toolName", {
+    header: "Tool",
+    enableHiding: false,
+    cell: ({ row: { original: loan } }) => (
+      <ToolCell
+        tool={{
+          name: loan.toolName,
+          category: loan.toolCategory,
+          imageUrl: loan.toolImageUrl,
+        }}
+      />
+    ),
+  }),
   helper.accessor("lenderName", { header: "Lender", meta: { filter: true } }),
   helper.accessor("borrowerName", {
     header: "Borrower",

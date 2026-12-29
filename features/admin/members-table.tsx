@@ -10,6 +10,7 @@ import { ListSkeleton } from "@/components/list-states"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { api } from "@/convex/_generated/api"
+import { MemberPhoto } from "@/features/members/member-photo"
 import { useAction } from "@/hooks/use-action"
 
 type Member = FunctionReturnType<typeof api.users.listForAdmin>[number]
@@ -37,7 +38,18 @@ function TrustButton({ member }: { member: Member }) {
 
 const helper = createColumnHelper<Features, Member>()
 const columns = helper.columns([
-  helper.accessor("name", { header: "Name", enableHiding: false }),
+  helper.accessor("name", {
+    header: "Name",
+    enableHiding: false,
+    cell: ({ row }) => (
+      <div className="flex items-center gap-3">
+        <MemberPhoto member={row.original} className="size-10 rounded-md" />
+        <span className="max-w-56 truncate font-medium">
+          {row.original.name}
+        </span>
+      </div>
+    ),
+  }),
   helper.accessor((member) => (member.role === "admin" ? "Admin" : "Member"), {
     id: "role",
     header: "Role",

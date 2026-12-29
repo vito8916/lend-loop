@@ -1,3 +1,4 @@
+import { cn } from "cn"
 import type { FunctionReturnType } from "convex/server"
 
 import { Badge } from "@/components/ui/badge"
@@ -26,13 +27,24 @@ export function loanStatusLabel(loan: Loan) {
   return loan.overdue ? "Overdue" : STATUS_LABELS[loan.status]
 }
 
+const STATUS_TILES: Record<Loan["status"], string> = {
+  requested: "bg-waiting",
+  approved: "bg-approved",
+  declined: "bg-muted",
+  cancelled: "bg-muted",
+  returned: "bg-muted",
+}
+
+export function loanTile(loan: Loan) {
+  return loan.overdue ? "bg-overdue" : STATUS_TILES[loan.status]
+}
+
 export function LoanStatusBadge({ loan }: { loan: Loan }) {
-  const variant = loan.overdue
-    ? "destructive"
-    : loan.status === "approved"
-      ? "default"
-      : "secondary"
-  return <Badge variant={variant}>{loanStatusLabel(loan)}</Badge>
+  return (
+    <Badge className={cn("text-foreground", loanTile(loan))}>
+      {loanStatusLabel(loan)}
+    </Badge>
+  )
 }
 
 function describeActivity(event: Loan["activity"][number]) {
@@ -51,7 +63,7 @@ export function LoanActivity({ loan }: { loan: Loan }) {
   return (
     <ul
       aria-label="Automation activity"
-      className="flex flex-col gap-1 text-muted-foreground"
+      className="flex flex-col gap-1 text-sm text-muted-foreground"
     >
       {loan.activity.map((event) => (
         <li key={event.id}>{describeActivity(event)}</li>

@@ -1,24 +1,22 @@
 "use client"
 
-import Link from "next/link"
-import { SignInButton, useAuth } from "@clerk/nextjs"
+import { useAuth } from "@clerk/nextjs"
+import { cn } from "cn"
 
-import { Button, buttonVariants } from "@/components/ui/button"
+import { buttonVariants } from "@/components/ui/button"
+import { MemberLink } from "@/features/members/member-link"
 
-export function EntryButton() {
-  const { isLoaded, isSignedIn } = useAuth()
-  if (isSignedIn) {
-    return (
-      <Link href="/tools" className={buttonVariants({ size: "lg" })}>
-        Browse tools
-      </Link>
-    )
-  }
+export function EntryButton({
+  variant,
+  size,
+}: Pick<
+  NonNullable<Parameters<typeof buttonVariants>[0]>,
+  "variant" | "size"
+>) {
+  const { isSignedIn } = useAuth()
   return (
-    <SignInButton mode="modal" forceRedirectUrl="/tools">
-      <Button size="lg" disabled={!isLoaded}>
-        Sign in to lend or borrow
-      </Button>
-    </SignInButton>
+    <MemberLink href="/tools" className={cn(buttonVariants({ variant, size }))}>
+      {isSignedIn ? "Open LendLoop" : "Sign in to lend or borrow"}
+    </MemberLink>
   )
 }

@@ -7,6 +7,7 @@ import { PageHeader } from "@/components/page-header"
 import { Button } from "@/components/ui/button"
 import { api } from "@/convex/_generated/api"
 import { LoanCard } from "@/features/loans/loan-card"
+import { LoanGroups } from "@/features/loans/loan-groups"
 import type { Loan } from "@/features/loans/loan-status"
 import { useAction } from "@/hooks/use-action"
 
@@ -66,17 +67,26 @@ export function IncomingRequests() {
           description="You’ll get a notification when someone asks."
         />
       ) : (
-        loans.map((loan) => (
-          <LoanCard
-            key={loan.id}
-            loan={loan}
-            people={`For ${loan.borrowerName}`}
-          >
-            {(loan.status === "requested" || loan.status === "approved") && (
-              <LenderActions loan={loan} />
-            )}
-          </LoanCard>
-        ))
+        <LoanGroups
+          loans={loans}
+          titles={{
+            waiting: "Needs your answer",
+            active: "Approved",
+            past: "Past",
+          }}
+        >
+          {(loan) => (
+            <LoanCard
+              key={loan.id}
+              loan={loan}
+              people={`For ${loan.borrowerName}`}
+            >
+              {(loan.status === "requested" || loan.status === "approved") && (
+                <LenderActions loan={loan} />
+              )}
+            </LoanCard>
+          )}
+        </LoanGroups>
       )}
     </>
   )

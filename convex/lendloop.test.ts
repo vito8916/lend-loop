@@ -227,6 +227,39 @@ describe("photos", () => {
     expect(await exists(t, second)).toBe(false)
   })
 
+  test("tool and profile photos reach the right screens", async () => {
+    const { t, olive, ben, ada, toolId } = await setup()
+    const imageId = await store(t)
+    await olive.mutation(api.tools.update, { toolId, ...DRILL, imageId })
+    await ben.mutation(api.loans.request, { toolId, ...RANGE })
+    expect((await ada.query(api.loans.listAll, {}))[0]).toMatchObject({
+      toolCategory: "power_tools",
+      toolImageUrl: expect.any(String),
+    })
+
+    const photoOf = async (name: string) =>
+      (await ada.query(api.users.listForAdmin, {})).find(
+        (member) => member.name === name
+      )?.pictureUrl
+    expect(await photoOf("Ben")).toBeNull()
+    const pictureUrl = "https://img.example.com/ben.png"
+    await t
+      .withIdentity({
+        subject: "Ben",
+        name: "Ben",
+        email: "ben@example.com",
+        pictureUrl,
+      })
+      .mutation(api.users.ensureCurrent, {})
+    expect(await photoOf("Ben")).toBe(pictureUrl)
+
+    await ben.mutation(api.tools.create, { ...DRILL, name: "Ladder" })
+    const ladder = (await olive.query(api.tools.list, {})).find(
+      (tool) => tool.name === "Ladder"
+    )
+    expect(ladder?.ownerPictureUrl).toBe(pictureUrl)
+  })
+
   test("the cleanup only deletes old, unused photos", async () => {
     const { t, olive, toolId } = await setup()
     const [used, unused] = [await store(t), await store(t)]

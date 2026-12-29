@@ -3,6 +3,10 @@ const dateFormat = new Intl.DateTimeFormat("en", {
   day: "numeric",
   timeZone: "UTC",
 })
+const monthFormat = new Intl.DateTimeFormat("en", {
+  month: "short",
+  timeZone: "UTC",
+})
 const relativeFormat = new Intl.RelativeTimeFormat("en", { numeric: "auto" })
 
 const UNITS = [
@@ -13,6 +17,13 @@ const UNITS = [
 
 export function formatRange(startDate: string, endDate: string) {
   return dateFormat.formatRange(new Date(startDate), new Date(endDate))
+}
+
+export function monthAndDay(date: string) {
+  return {
+    month: monthFormat.format(new Date(date)),
+    day: Number(date.slice(8)),
+  }
 }
 
 export function timeAgo(timestamp: number) {

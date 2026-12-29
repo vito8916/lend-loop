@@ -9,6 +9,7 @@ import {
 } from "./_generated/server"
 import { requirePermission, requireUser } from "./lib/access"
 import { assertValidRange, blocksRange, today } from "./lib/dates"
+import { imageUrl } from "./lib/images"
 import { changeLoanStatus, queueNotification } from "./lib/loanStatus"
 
 const PAGE_LIMIT = 200
@@ -56,6 +57,8 @@ async function present(ctx: QueryCtx, loan: Doc<"loans">) {
   return {
     id: loan._id,
     toolName: tool?.name ?? "Removed tool",
+    toolCategory: tool?.category ?? "other",
+    toolImageUrl: tool ? await imageUrl(ctx, tool) : null,
     lenderName: lender?.name ?? "Neighbor",
     borrowerName: borrower?.name ?? "Neighbor",
     startDate: loan.startDate,

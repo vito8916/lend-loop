@@ -1,6 +1,6 @@
 import { ConvexError } from "convex/values"
 
-import type { Id } from "../_generated/dataModel"
+import type { Doc, Id } from "../_generated/dataModel"
 import type { MutationCtx, QueryCtx } from "../_generated/server"
 
 // The browser re-encodes every photo as a small JPEG before uploading it.
@@ -30,4 +30,8 @@ export async function assertUsableImage(
   if (file.contentType !== IMAGE_TYPE || file.size > MAX_IMAGE_BYTES) {
     throw new ConvexError("Photos must be JPEG files of 2 MB or less.")
   }
+}
+
+export function imageUrl(ctx: QueryCtx, tool: Doc<"tools">) {
+  return tool.imageId ? ctx.storage.getUrl(tool.imageId) : null
 }

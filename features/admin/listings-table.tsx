@@ -26,20 +26,12 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { api } from "@/convex/_generated/api"
+import { ToolCell } from "@/features/admin/tool-cell"
+import { describeBooking } from "@/features/tools/describe-booking"
 import { CATEGORY_LABELS, CONDITION_LABELS } from "@/features/tools/labels"
 import { ToolPhoto } from "@/features/tools/tool-photo"
-import { formatRange } from "@/lib/format"
 
 type Tool = FunctionReturnType<typeof api.tools.list>[number]
-
-function describeBooking(tool: Tool) {
-  const next = tool.booked.at(0)
-  if (!next) return "No bookings"
-  // An overdue loan has no known end, so only its start is shown.
-  return tool.available
-    ? `Booked ${formatRange(next.startDate, next.endDate)}`
-    : `Since ${formatRange(next.startDate, next.startDate)}`
-}
 
 function Availability({ tool }: { tool: Tool }) {
   return (
@@ -48,7 +40,7 @@ function Availability({ tool }: { tool: Tool }) {
         {tool.available ? "Available" : "On loan"}
       </Badge>
       <span className="text-xs text-muted-foreground">
-        {describeBooking(tool)}
+        {tool.booked.length > 0 ? describeBooking(tool) : "No bookings"}
       </span>
     </div>
   )
@@ -91,8 +83,8 @@ function ListingActions({ tool }: { tool: Tool }) {
           <DialogHeader>
             <DialogTitle className="break-words">{tool.name}</DialogTitle>
             <DialogDescription>
-              {CATEGORY_LABELS[tool.category]} ·{" "}
-              {CONDITION_LABELS[tool.condition]} · From {tool.ownerName}
+              {CATEGORY_LABELS[tool.category]},{" "}
+              {CONDITION_LABELS[tool.condition]}, From {tool.ownerName}
             </DialogDescription>
           </DialogHeader>
           <ToolPhoto tool={tool} className="aspect-video rounded-lg" />
@@ -117,14 +109,7 @@ const columns = helper.columns([
   helper.accessor("name", {
     header: "Tool",
     enableHiding: false,
-    cell: ({ row }) => (
-      <div className="flex items-center gap-3">
-        <ToolPhoto tool={row.original} className="size-10 rounded-md" />
-        <span className="max-w-56 truncate font-medium">
-          {row.original.name}
-        </span>
-      </div>
-    ),
+    cell: ({ row }) => <ToolCell tool={row.original} />,
   }),
   helper.accessor((tool) => CATEGORY_LABELS[tool.category], {
     id: "category",
@@ -147,7 +132,7 @@ const columns = helper.columns([
           <BadgeCheckIcon
             role="img"
             aria-label="Trusted Lender"
-            className="size-4 text-muted-foreground"
+            className="size-4 text-primary"
           />
         )}
       </span>

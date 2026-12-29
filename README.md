@@ -18,13 +18,14 @@ You need Node 22+, pnpm, Docker, and a free Clerk account.
    keys.
 
    Then open [Sessions](https://dashboard.clerk.com/~/sessions), and add these
-   claims under **Customize session token**. Convex needs them for names and
-   notifications, and Clerk doesn't send them by default:
+   claims under **Customize session token**. Convex needs them for names,
+   notifications and profile photos, and Clerk doesn't send them by default:
 
    ```json
    {
      "email": "{{user.primary_email_address}}",
-     "name": "{{user.full_name}}"
+     "name": "{{user.full_name}}",
+     "picture": "{{user.image_url}}"
    }
    ```
 
@@ -171,6 +172,8 @@ marks it returned. Dates are UTC calendar days.
   links are unguessable, but anyone who is given one can open it.
 - Neighbors see each other's names, never email addresses. Booked dates are
   shown without saying who booked them.
+- Profile photos come from Clerk and are only returned to signed-in neighbors.
+  Convex stores the link, not the image.
 - n8n receives only the recipient's name and email, the tool name, the dates and
   the status, and it deletes executions after 72 hours.
 - Email addresses are stripped from error messages before they are stored.

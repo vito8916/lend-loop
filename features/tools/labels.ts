@@ -13,6 +13,10 @@ export const CATEGORY_LABELS: Record<Category, string> = {
   other: "Other",
 }
 
+export function isCategory(value: unknown): value is Category {
+  return typeof value === "string" && Object.hasOwn(CATEGORY_LABELS, value)
+}
+
 export const CONDITION_LABELS: Record<Condition, string> = {
   like_new: "Like new",
   good: "Good",

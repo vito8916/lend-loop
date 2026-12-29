@@ -27,12 +27,17 @@ import { Input } from "@/components/ui/input"
 import { toast } from "@/components/ui/toast"
 import { api } from "@/convex/_generated/api"
 import type { Id } from "@/convex/_generated/dataModel"
+import type { Category } from "@/features/tools/labels"
+import { ToolPhoto } from "@/features/tools/tool-photo"
 import { errorMessage } from "@/hooks/use-action"
 import { formatRange, utcToday } from "@/lib/format"
 
 type RequestableTool = {
   id: Id<"tools">
   name: string
+  category: Category
+  description: string
+  imageUrl: string | null
   booked: { startDate: string; endDate: string }[]
 }
 
@@ -65,6 +70,10 @@ export function RequestToolDialog({ tool }: { tool: RequestableTool }) {
             The owner will be notified and can approve or decline.
           </DialogDescription>
         </DialogHeader>
+        {tool.imageUrl && (
+          <ToolPhoto tool={tool} className="aspect-video rounded-md" />
+        )}
+        <p className="wrap-break-word">{tool.description}</p>
         {/* Unmounts on close, so every opening starts from a fresh form. */}
         <RequestForm tool={tool} onSent={() => setOpen(false)} />
       </DialogContent>

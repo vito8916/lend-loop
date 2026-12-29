@@ -9,7 +9,7 @@ import {
 } from "./_generated/server"
 import { hasPermission, requireUser } from "./lib/access"
 import { blockedUntil, today } from "./lib/dates"
-import { assertUsableImage, isImageInUse } from "./lib/images"
+import { assertUsableImage, imageUrl, isImageInUse } from "./lib/images"
 import { changeLoanStatus } from "./lib/loanStatus"
 import { categoryValidator, conditionValidator } from "./schema"
 
@@ -58,10 +58,6 @@ async function bookings(ctx: QueryCtx, toolId: Id<"tools">) {
       }))
       .sort((a, b) => a.startDate.localeCompare(b.startDate)),
   }
-}
-
-function imageUrl(ctx: QueryCtx, tool: Doc<"tools">) {
-  return tool.imageId ? ctx.storage.getUrl(tool.imageId) : null
 }
 
 async function requireOwnTool(
@@ -127,6 +123,7 @@ export const list = query({
           description: tool.description,
           imageUrl: await imageUrl(ctx, tool),
           ownerName: owner?.name ?? "Neighbor",
+          ownerPictureUrl: owner?.pictureUrl ?? null,
           trustedLender: owner?.trustedLender ?? false,
           isMine: tool.ownerId === user._id,
           ...(await bookings(ctx, tool._id)),

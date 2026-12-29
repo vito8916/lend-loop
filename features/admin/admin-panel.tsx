@@ -27,11 +27,19 @@ export function AdminPanel() {
     <>
       <PageHeader title="Admin" description="Loans, listings and members." />
       <Tabs defaultValue="loans" className="gap-4">
-        <TabsList>
-          <TabsTrigger value="loans">Loans</TabsTrigger>
-          <TabsTrigger value="listings">Listings</TabsTrigger>
-          <TabsTrigger value="members">Members</TabsTrigger>
-          <TabsTrigger value="failures">Failures</TabsTrigger>
+        <TabsList variant="line" className="w-full justify-start border-b">
+          <TabsTrigger className="flex-none px-3" value="loans">
+            Loans
+          </TabsTrigger>
+          <TabsTrigger className="flex-none px-3" value="listings">
+            Listings
+          </TabsTrigger>
+          <TabsTrigger className="flex-none px-3" value="members">
+            Members
+          </TabsTrigger>
+          <TabsTrigger className="flex-none px-3" value="failures">
+            Failures
+          </TabsTrigger>
         </TabsList>
         <TabsContent value="loans">
           <LoansTable />

@@ -40,6 +40,7 @@ export default defineSchema({
     tokenIdentifier: v.string(),
     name: v.string(),
     email: v.optional(v.string()),
+    pictureUrl: v.optional(v.string()),
     role: roleValidator,
     trustedLender: v.boolean(),
   }).index("by_token", ["tokenIdentifier"]),

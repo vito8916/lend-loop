@@ -25,7 +25,7 @@ export function MyListings() {
           description="That drill you use twice a year? A neighbor needs it."
         />
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3 lg:grid-cols-2 xl:grid-cols-3">
           {tools.map((tool) => (
             <ToolCard key={tool.id} tool={tool}>
               <ToolFormDrawer tool={tool} />

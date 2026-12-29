@@ -1,13 +1,15 @@
 import Image from "next/image"
 import { cn } from "cn"
-import { WrenchIcon } from "lucide-react"
 
-/** Fills the size given by `className`, with an icon when there is no photo. */
+import { CategoryIcon } from "@/features/tools/category-icon"
+import type { Category } from "@/features/tools/labels"
+
+/** Fills the size given by `className`; shows the category without a photo. */
 export function ToolPhoto({
   tool,
   className,
 }: {
-  tool: { name: string; imageUrl: string | null }
+  tool: { name: string; category: Category; imageUrl: string | null }
   className?: string
 }) {
   return (
@@ -27,7 +29,7 @@ export function ToolPhoto({
           className="object-cover"
         />
       ) : (
-        <WrenchIcon aria-hidden="true" className="size-1/3 max-w-6" />
+        <CategoryIcon category={tool.category} className="size-2/5 max-w-10" />
       )}
     </div>
   )
