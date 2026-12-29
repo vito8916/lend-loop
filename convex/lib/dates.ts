@@ -1,6 +1,6 @@
 import { ConvexError } from "convex/values"
 
-const MAX_LOAN_DAYS = 60
+export const MAX_LOAN_DAYS = 60
 const DAY_MS = 24 * 60 * 60 * 1000
 
 export function today() {

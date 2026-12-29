@@ -2,9 +2,10 @@
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation } from "convex/react"
-import { Controller, useForm, useWatch } from "react-hook-form"
+import { Controller, useForm } from "react-hook-form"
 import { z } from "zod"
 
+import { DateRangePicker } from "@/components/date-range-picker"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -22,10 +23,10 @@ import {
   FieldGroup,
   FieldLabel,
 } from "@/components/ui/field"
-import { Input } from "@/components/ui/input"
 import { toast } from "@/components/ui/toast"
 import { api } from "@/convex/_generated/api"
 import type { Id } from "@/convex/_generated/dataModel"
+import { MAX_LOAN_DAYS } from "@/convex/lib/dates"
 import type { Category } from "@/features/tools/labels"
 import { ToolPhoto } from "@/features/tools/tool-photo"
 import { errorMessage } from "@/hooks/use-action"
@@ -42,17 +43,13 @@ type RequestableTool = {
 }
 
 /** Quick feedback in the form. The backend checks the dates and conflicts. */
-const requestSchema = z
-  .object({
-    startDate: z.iso
-      .date("Choose the first day.")
-      .refine((date) => date >= utcToday(), "Choose today or a later day."),
-    endDate: z.iso.date("Choose the last day."),
-  })
-  .refine(({ startDate, endDate }) => endDate >= startDate, {
-    path: ["endDate"],
-    message: "The last day can’t be before the first day.",
-  })
+const requestSchema = z.object({
+  dates: z
+    .object({ startDate: z.string(), endDate: z.string() })
+    .refine(({ startDate, endDate }) => startDate && endDate, {
+      message: "Choose the first and last day.",
+    }),
+})
 
 type RequestValues = z.infer<typeof requestSchema>
 
@@ -91,13 +88,11 @@ function RequestForm({
   const request = useMutation(api.loans.request)
   const form = useForm<RequestValues>({
     resolver: zodResolver(requestSchema),
-    defaultValues: { startDate: "", endDate: "" },
+    defaultValues: { dates: { startDate: "", endDate: "" } },
   })
   const { errors, isSubmitting } = form.formState
-  const startDate = useWatch({ control: form.control, name: "startDate" })
-  const today = utcToday()
 
-  async function send(dates: RequestValues) {
+  async function send({ dates }: RequestValues) {
     try {
       await request({ toolId: tool.id, ...dates })
       toast.add({ type: "success", title: "Request sent" })
@@ -115,43 +110,30 @@ function RequestForm({
     >
       <FieldGroup>
         <Controller
-          name="startDate"
+          name="dates"
           control={form.control}
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor={field.name}>First day</FieldLabel>
-              <Input
-                {...field}
+              <FieldLabel htmlFor={field.name}>Dates</FieldLabel>
+              <DateRangePicker
+                ref={field.ref}
                 id={field.name}
-                type="date"
-                min={today}
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                today={utcToday()}
+                unavailable={tool.booked}
+                maxDays={MAX_LOAN_DAYS}
                 aria-invalid={fieldState.invalid}
+                aria-describedby={`${field.name}-hint`}
               />
-              <FieldError errors={[fieldState.error]} />
-            </Field>
-          )}
-        />
-        <Controller
-          name="endDate"
-          control={form.control}
-          render={({ field, fieldState }) => (
-            <Field data-invalid={fieldState.invalid}>
-              <FieldLabel htmlFor={field.name}>Last day</FieldLabel>
-              <Input
-                {...field}
-                id={field.name}
-                type="date"
-                min={startDate || today}
-                aria-invalid={fieldState.invalid}
-              />
-              {tool.booked.length > 0 && (
-                <FieldDescription>
-                  Already booked:{" "}
-                  {tool.booked
+              <FieldDescription id={`${field.name}-hint`}>
+                Pick the first and last day. For a single day, pick it twice.
+                {tool.booked.length > 0 &&
+                  ` Already booked: ${tool.booked
                     .map((range) => formatRange(range.startDate, range.endDate))
-                    .join(", ")}
-                </FieldDescription>
-              )}
+                    .join(", ")}.`}
+              </FieldDescription>
               <FieldError errors={[fieldState.error]} />
             </Field>
           )}
