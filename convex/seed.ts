@@ -30,6 +30,30 @@ const NEIGHBORS: { name: string; trustedLender: boolean; tools: DemoTool[] }[] =
           condition: "fair",
           description: "Electric, 50 cm blade. Extension cord included.",
         },
+        {
+          name: "Orbital sander",
+          category: "power_tools",
+          condition: "like_new",
+          description: "Takes standard 125 mm discs. A few grits included.",
+        },
+        {
+          name: "Socket set",
+          category: "hand_tools",
+          condition: "good",
+          description: "Metric, 8 to 24 mm, with a ratchet and case.",
+        },
+        {
+          name: "Carpet cleaner",
+          category: "cleaning",
+          condition: "good",
+          description: "Good for rugs and sofas. Bring your own detergent.",
+        },
+        {
+          name: "Extension ladder",
+          category: "other",
+          condition: "good",
+          description: "Reaches 6 m. Takes two people to carry.",
+        },
       ],
     },
     {
@@ -47,6 +71,31 @@ const NEIGHBORS: { name: string; trustedLender: boolean; tools: DemoTool[] }[] =
           category: "kitchen",
           condition: "good",
           description: "Whisk, paddle and dough hook. Heavy, so bring a bag.",
+        },
+        {
+          name: "Tile cutter",
+          category: "hand_tools",
+          condition: "fair",
+          description: "Manual, for tiles up to 60 cm. The wheel is new.",
+        },
+        {
+          name: "Pasta machine",
+          category: "kitchen",
+          condition: "good",
+          description:
+            "Rolls sheets and cuts tagliatelle. Wipe it, don’t wash it.",
+        },
+        {
+          name: "Camping stove",
+          category: "camping",
+          condition: "good",
+          description: "Two burners. Gas canister not included.",
+        },
+        {
+          name: "Folding table",
+          category: "other",
+          condition: "well_used",
+          description: "Seats six. A few scratches, but steady.",
         },
       ],
     },
